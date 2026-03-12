@@ -1,0 +1,38 @@
+P13-GradientDescent_ActualData
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# dataset
+X = np.array([32.5,53.4,61.5,47.4,59.8,55.1,52.2,39.3,48.1,52.5])
+Y = np.array([31.7,68.7,62.5,71.5,87.2,78.2,79.6,59.1,75.3,71.3])
+
+# initial values
+w = 0
+b = 0
+lr = 0.0001
+n = len(X)
+
+# gradient descent
+for i in range(1000):
+
+    Y_pred = w*X + b
+    
+    dw = (-2/n) * np.sum(X*(Y - Y_pred))
+    db = (-2/n) * np.sum(Y - Y_pred)
+
+    w = w - lr*dw
+    b = b - lr*db
+
+print("Estimated Weight:", w)
+print("Estimated Bias:", b)
+
+# prediction line
+Y_pred = w*X + b
+
+plt.scatter(X,Y,color='red')
+plt.plot(X,Y_pred,color='blue')
+plt.xlabel("X")
+plt.ylabel("Y")
+plt.title("Gradient Descent Regression")
+plt.show()

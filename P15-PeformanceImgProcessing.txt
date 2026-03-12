@@ -1,0 +1,45 @@
+P15-PeformanceImgProcessing
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# read image
+img = cv2.imread("C:\\Users\\chethna\\Desktop\\SIMATS\\COLLEGE\\DL\\CODE\\OIP.jpg")
+
+# convert to grayscale
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# Otsu thresholding
+ret, thresh = cv2.threshold(gray, 0, 255,
+                            cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
+
+# morphological closing
+kernel = np.ones((2,2), np.uint8)
+closing = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel, iterations=2)
+
+# background and foreground
+sure_bg = cv2.dilate(closing, kernel, iterations=3)
+dist = cv2.distanceTransform(sure_bg, cv2.DIST_L2, 3)
+ret, sure_fg = cv2.threshold(dist, 0.1*dist.max(), 255, 0)
+
+# unknown region
+sure_fg = np.uint8(sure_fg)
+unknown = cv2.subtract(sure_bg, sure_fg)
+
+# watershed markers
+ret, markers = cv2.connectedComponents(sure_fg)
+markers = markers + 1
+markers[unknown == 255] = 0
+
+markers = cv2.watershed(img, markers)
+img[markers == -1] = [255,0,0]
+
+# show results
+plt.subplot(121), plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.title("Segmented Image")
+
+plt.subplot(122), plt.imshow(thresh, cmap="gray")
+plt.title("Threshold Image")
+
+plt.show()
